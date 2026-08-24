@@ -1,0 +1,42 @@
+name: my-odoo-apps
+
+services:
+  db:
+    image: postgres:9.6
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+      POSTGRES_DB: postgres
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - odoo-db-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "odoo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  odoo:
+    image: odoo:8.0
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8069:8069"
+    environment:
+      HOST: db
+      PORT: 5432
+      USER: odoo
+      PASSWORD: odoo
+    volumes:
+      - odoo-web-data:/var/lib/odoo
+      # Mount the whole repository as an extra addons directory so every
+      # module in this repo (e.g. zopim_live_chat) is available to Odoo.
+      # Non-module directories such as .git and .cursor are ignored by Odoo.
+      - ..:/mnt/extra-addons:ro
+    restart: unless-stopped
+
+volumes:
+  odoo-db-data:
+  odoo-web-data:

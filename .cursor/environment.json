@@ -1,0 +1,7 @@
+{
+  "name": "my-odoo-apps (Odoo 8.0)",
+  "user": "ubuntu",
+  "install": "bash .cursor/install.sh",
+  "start": "bash .cursor/start.sh",
+  "ports": [8069]
+}
